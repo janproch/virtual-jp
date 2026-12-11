@@ -1,6 +1,6 @@
 ---
 name: vjp-implement-spec
-description: Implement an agreed specification from docs/specs/ - pick the spec, carry out its plan and its decisions in code, then write implementation notes to docs/impl/YYYY-MM-DD-feature-name.md, and commit and push the work on its own branch; when the spec says `Auto-merge: yes`, also merge that branch into the main branch and push it. Use ONLY when the user explicitly points at a spec ("implement spec", "implement the spec", "implement the plan from the brainstorming session"). A bare "implement this" or "start implementation" with no spec named is not an invocation.
+description: Implement an agreed specification from docs/specs/ - pick the spec, carry out its plan and its decisions in code, then write implementation notes to docs/impl/YYYY-MM-DD-feature-name.md, and commit and push the work on its own branch; when the spec says `Auto-merge: yes`, also merge the main branch in, resolve conflicts, land the branch on the main branch and push it, after the first build and after every follow-up. Use ONLY when the user explicitly points at a spec ("implement spec", "implement the spec", "implement the plan from the brainstorming session"). A bare "implement this" or "start implementation" with no spec named is not an invocation.
 ---
 
 # Implement a specification
@@ -95,28 +95,39 @@ step - unless the spec header says `Auto-merge: yes` (absent means no).
 
 ## 5. Auto-merge
 
-Only for `Auto-merge: yes`, once, right after the first push of this run (not after
-follow-up requests), and only when every check is green and the notes exist. That header
-is the user's permission to push the main branch; nothing is asked.
+Only for `Auto-merge: yes`: after the push of the first build **and after the push of every
+follow-up request**, once checks are green and the notes exist - also when an earlier
+iteration already merged the branch. That header is the user's permission to push the main
+branch, deploys included; nothing is asked.
 
 ```bash
 MAIN=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD | sed 's|^origin/||')
-git fetch origin && git switch "$MAIN" && git merge --ff-only "origin/$MAIN"
+git fetch origin && git merge --no-ff --no-edit "origin/$MAIN"   # on <branch>
+```
+
+`$MAIN` empty - whichever of main/master exists. Resolve conflicts keeping both
+intentions (regenerate lockfiles/generated files), rerun every check, commit the merge
+and push the branch. Then land:
+
+```bash
+git switch "$MAIN" && git merge --ff-only "origin/$MAIN"
 git merge --no-ff --no-edit <branch> && git push origin "$MAIN"
 git switch <branch>
 ```
 
-`$MAIN` empty - whichever of main/master exists. On a conflict `git merge --abort`; on a
-rejected push reset `$MAIN` to `origin/$MAIN`. Either way the branch stays pushed and is
-reported as not merged, with the reason. Never resolve the conflict here, never force.
+Checks that cannot be made green after the merge, or a rejected push (reset `$MAIN` to
+`origin/$MAIN`): nothing reaches `$MAIN`, the branch stays pushed, report it as not merged
+with the reason. Never force.
 
 Report: spec, branch (pushed), notes path, what is undone, check results, whether an E2E
-test was written, and for `Auto-merge: yes` the merge commit on the main branch or why it
-was not merged.
+test was written, and for `Auto-merge: yes` the merge commit on the main branch, the
+files whose conflicts were resolved and any deploy the push triggers - or why it was not
+merged.
 
 ## Follow-up requests
 
 Every later change to the feature updates the notes in the same turn: sections reflect the
 current behaviour, *How to test* is corrected (E2E extended under the same rule), a numbered
-*Follow-up changes* entry is added, checks are rerun. A request that changes a spec decision
-is not a follow-up - ask whether to revise the spec first.
+*Follow-up changes* entry is added, checks are rerun, and an `Auto-merge: yes` spec lands
+again through section 5. A request that changes a spec decision is not a follow-up - ask
+whether to revise the spec first.
