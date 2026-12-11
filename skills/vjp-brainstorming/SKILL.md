@@ -1,11 +1,11 @@
 ---
 name: vjp-brainstorming
-description: Lead the user through high-level planning of a change - gather context, settle every important decision with AskUserQuestion, then write a specification to docs/specs/YYYY-MM-DD-feature-name.md, including any database or persistent storage changes for the user to review, and link it in the hand-back. Use ONLY when the user explicitly asks for it ("brainstorm", "brainstorming", "use the brainstorming skill", "let's brainstorm this"). Never start it on your own from an ordinary feature request.
+description: Lead the user through high-level planning of a change - gather context, settle every important decision with AskUserQuestion, then write a specification to docs/specs/YYYY-MM-DD-feature-name.md, including any database or persistent storage changes for the user to review, and link it in the hand-back. The last question always asks whether the spec is auto-merge. Use ONLY when the user explicitly asks for it ("brainstorm", "brainstorming", "use the brainstorming skill", "let's brainstorm this"). Never start it on your own from an ordinary feature request.
 ---
 
 # Brainstorm a change into a specification
 
-Start your first reply with the line `Invoking VJP brainstorming skill, version 0.6.0`.
+Start your first reply with the line `Invoking VJP brainstorming skill, version 0.7.0`.
 
 Planning only. The single deliverable is `docs/specs/YYYY-MM-DD-feature-name.md`; no code.
 The spec records what **the user** decided, not what you would have decided.
@@ -31,7 +31,12 @@ The spec records what **the user** decided, not what you would have decided.
    what the repository already decides. Each round: 2-4 options with trade-off
    descriptions, recommendation first marked `(Recommended)`, at most 2-3 related decisions
    per call. Typically 3-8 rounds.
-3. **Write the spec as you go** - append each round to *Decisions* right after the answer.
+3. **Last question, always: auto-merge.** A single-select `AskUserQuestion`, asked alone
+   after every other decision: "Auto-merge this spec when it is implemented?" - options
+   `No (Recommended)` (the implementation stops at its pushed branch) and `Yes` (the
+   implementing agent merges its branch into the main branch and pushes once its checks
+   are green). Record the answer in the header as `Auto-merge: yes | no`.
+4. **Write the spec as you go** - append each round to *Decisions* right after the answer.
    Get the date with `date +%F`. Name: 3-4 word kebab-case feature slug.
 
 ## Spec format
@@ -42,6 +47,7 @@ The spec records what **the user** decided, not what you would have decided.
 Status: draft | agreed
 Date: YYYY-MM-DD
 Area: <modules / deploy modes touched>
+Auto-merge: yes | no
 
 ## Context of the change
 What exists, what it lacks, why change now. Real files. Readable without the conversation.
@@ -79,7 +85,8 @@ No section dropped; an empty one says why in one line. ASCII, present tense, und
 
 - Link the spec as a markdown link by repo-relative path; if a render-to-panel tool exists
   (e.g. `SendUserFile` with `display: "render"`), send the file through it.
-- Summarise the decisions; call out *Database and persistent storage* when not empty.
+- Summarise the decisions, including the auto-merge answer; call out *Database and
+  persistent storage* when not empty.
 - Say implementation is a separate step; do not start or offer it.
 - Commit the spec alone (`docs: spec for <feature>`) on the **current** branch and push
   (`-u origin HEAD` if no upstream). Never force. On the main branch, do not commit - say
