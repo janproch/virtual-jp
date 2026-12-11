@@ -1,6 +1,6 @@
 ---
 name: vjp-design-feature
-description: Design a change into a specification with as few questions as possible - gather context, ask only the questions that cannot be answered from the repository or the request, decide the rest yourself and record why, then write docs/specs/YYYY-MM-DD-feature-name.md in the same format the brainstorming skill produces. Use ONLY when the user explicitly asks for it ("design feature: ...", "design the feature", "use the design feature skill"). Never start it on your own from an ordinary feature request; a plain feature request, a bug report or "what do you think about X" is not an invocation.
+description: Design a change into a specification with as few questions as possible - gather context, ask only the questions that cannot be answered from the repository or the request, decide the rest yourself and record why, then write docs/specs/YYYY-MM-DD-feature-name.md in the same format the brainstorming skill produces. The last question always asks whether the spec is auto-merge. Use ONLY when the user explicitly asks for it ("design feature: ...", "design the feature", "use the design feature skill"). Never start it on your own from an ordinary feature request; a plain feature request, a bug report or "what do you think about X" is not an invocation.
 ---
 
 # Design a change into a specification
@@ -30,7 +30,12 @@ recorded - the user's and yours.
      dropping compatibility). Only these are asked.
    Aim for 0-3 rounds; zero is fine. Question format: 2-4 options with trade-offs,
    recommendation first `(Recommended)`, at most 2-3 related decisions per call.
-3. **Write the spec** as you go; date from `date +%F`, name a 3-4 word kebab-case slug.
+3. **Last question, always: auto-merge** - never decided without asking, even after zero
+   rounds. A single-select `AskUserQuestion`, asked last: "Auto-merge this spec when it is
+   implemented?" - options `No (Recommended)` (the implementation stops at its pushed
+   branch) and `Yes` (the implementing agent merges its branch into the main branch and
+   pushes once its checks are green). Record it in the header as `Auto-merge: yes | no`.
+4. **Write the spec** as you go; date from `date +%F`, name a 3-4 word kebab-case slug.
 
 ## Spec format
 
@@ -40,6 +45,7 @@ recorded - the user's and yours.
 Status: draft | agreed
 Date: YYYY-MM-DD
 Area: <modules / deploy modes touched>
+Auto-merge: yes | no
 
 ## Context of the change
 What exists, what it lacks, why change now. Real files. Readable without the conversation.
@@ -74,7 +80,7 @@ No section dropped; an empty one says why. ASCII, present tense, under ~300 line
 
 - Link the spec as a markdown link by repo-relative path; if a render-to-panel tool exists
   (e.g. `SendUserFile` with `display: "render"`), send the file through it.
-- Summarise which decisions the user made and which you made; name the 2-3 of yours most
+- Summarise which decisions the user made and which you made, and the auto-merge answer; name the 2-3 of yours most
   likely to be overturned. Say implementation is separate; do not start or offer it.
 - Commit the spec alone (`docs: spec for <feature>`) on the **current** branch and push
   (`-u origin HEAD` if no upstream). Never force. On the main branch, do not commit - say

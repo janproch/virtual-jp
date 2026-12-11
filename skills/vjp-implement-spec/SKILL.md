@@ -1,6 +1,6 @@
 ---
 name: vjp-implement-spec
-description: Implement an agreed specification from docs/specs/ - pick the spec, carry out its plan and its decisions in code, then write implementation notes to docs/impl/YYYY-MM-DD-feature-name.md, and commit and push the work on its own branch. Use ONLY when the user explicitly points at a spec ("implement spec", "implement the spec", "implement the plan from the brainstorming session"). A bare "implement this" or "start implementation" with no spec named is not an invocation.
+description: Implement an agreed specification from docs/specs/ - pick the spec, carry out its plan and its decisions in code, then write implementation notes to docs/impl/YYYY-MM-DD-feature-name.md, and commit and push the work on its own branch; when the spec says `Auto-merge: yes`, also merge that branch into the main branch and push it. Use ONLY when the user explicitly points at a spec ("implement spec", "implement the spec", "implement the plan from the brainstorming session"). A bare "implement this" or "start implementation" with no spec named is not an invocation.
 ---
 
 # Implement a specification
@@ -90,10 +90,29 @@ User-facing lines, present tense, no file or module names. Or "No user-visible c
 
 Commit the implementation (per phase if clearer), then the notes alone
 (`docs: implementation notes for <feature>`). `git push -u origin <branch>`; retry network
-failures 4x (2s, 4s, 8s, 16s); never force. Stop at the branch - merging is the caller's step.
+failures 4x (2s, 4s, 8s, 16s); never force. Stop at the branch - merging is the caller's
+step - unless the spec header says `Auto-merge: yes` (absent means no).
+
+## 5. Auto-merge
+
+Only for `Auto-merge: yes`, once, right after the first push of this run (not after
+follow-up requests), and only when every check is green and the notes exist. That header
+is the user's permission to push the main branch; nothing is asked.
+
+```bash
+MAIN=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD | sed 's|^origin/||')
+git fetch origin && git switch "$MAIN" && git merge --ff-only "origin/$MAIN"
+git merge --no-ff --no-edit <branch> && git push origin "$MAIN"
+git switch <branch>
+```
+
+`$MAIN` empty - whichever of main/master exists. On a conflict `git merge --abort`; on a
+rejected push reset `$MAIN` to `origin/$MAIN`. Either way the branch stays pushed and is
+reported as not merged, with the reason. Never resolve the conflict here, never force.
 
 Report: spec, branch (pushed), notes path, what is undone, check results, whether an E2E
-test was written.
+test was written, and for `Auto-merge: yes` the merge commit on the main branch or why it
+was not merged.
 
 ## Follow-up requests
 

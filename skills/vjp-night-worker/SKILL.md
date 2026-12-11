@@ -67,8 +67,8 @@ ticked specs, in queue order.
 
 1. `git switch "$MAIN" && git switch -c "claude/<slug>-$(openssl rand -hex 3)"`.
 2. Hand it to a **fresh subagent** with: the spec path; follow `vjp-implement-spec` end to
-   end (notes in `docs/impl/`, commits on this branch); stay on the branch, never touch
-   `$MAIN`; instead of asking, decide and record assumptions in *Known problems* (all other
+   end (notes in `docs/impl/`, commits on this branch) but skip its auto-merge step; stay on
+   the branch, never touch `$MAIN`; instead of asking, decide and record assumptions in *Known problems* (all other
    rules stand); report status, notes path, exact check results, assumptions. A dead or
    empty subagent is a failed spec - no retry.
 3. Verify yourself: clean tree, notes file exists, `git log "$MAIN"..HEAD` non-empty,
