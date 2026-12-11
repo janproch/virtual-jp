@@ -19,7 +19,8 @@ behind it.
 ## User request
 Improve the brainstorm, implement spec and design feature skills. The last question of
 brainstorm and design feature is whether the spec is auto-merge. If so, after one agent
-iteration finishes, the branch is merged to master automatically.
+iteration finishes, the branch is merged to master automatically. Auto-merge also applies
+to follow-ups of that spec.
 
 ## Decisions
 
@@ -68,6 +69,13 @@ iteration finishes, the branch is merged to master automatically.
 | Ask at implement time | Implement spec asks once when the field is missing. |
 **Answer: Treat as no**
 
+### Does auto-merge also apply to follow-up changes of an auto-merge spec?
+| Option | What it means |
+|---|---|
+| Yes | Every follow-up request handled by implement spec lands the same way once its checks are green. |
+| No | Only the first implementation lands; follow-ups stay on the branch. |
+**Answer: Yes** - stated by the user after the first draft ("Automerge should be applied also on follow ups of that spec").
+
 ### Should this spec itself be auto-merge?
 | Option | What it means |
 |---|---|
@@ -89,14 +97,16 @@ iteration finishes, the branch is merged to master automatically.
    the branch is merged into main with a merge commit and pushed. A partial implementation
    lands too, as long as checks are green. A push that deploys is not a reason to ask. If
    checks cannot be made green after the merge, or the push is rejected, nothing reaches
-   main and the branch stays pushed with the reason reported. Follow-up requests never
-   re-trigger the merge.
+   main and the branch stays pushed with the reason reported. Every follow-up request on
+   a `yes` spec lands the same way once its commits, updated notes and green checks are
+   pushed, also when the branch was already merged by an earlier iteration.
 4. **Night worker.** Unchanged contract: it lands every finished spec; its implementing
    subagent skips implement spec's landing step.
 5. **Docs.** `README.md` descriptions of the three skills mention auto-merge.
 
 The first build on branch `claude/ecstatic-gates-tvxxs5` covers 1, 2, 4 and 5; step 3
-there still aborts on conflict instead of merging main in and resolving.
+there still aborts on conflict instead of merging main in and resolving, and does not
+land follow-ups.
 
 ## Database and persistent storage
 No database. One file-format change: the spec header field `Auto-merge: yes | no` in
@@ -128,6 +138,9 @@ not migrated; a missing field reads as `no`.
 - **Version bump not covered**: in repositories like this one, where every merge to main
   must bump a version, auto-merge skips that step. Open question whether implement spec
   should honour such a rule from the target's `CLAUDE.md`.
+- **Follow-ups land unreviewed too**: each small follow-up reaches main (and any deploy)
+  with no human look, including fixes to a just-landed change. Mitigation as above:
+  checks rerun, the report names what landed.
 - **Push permission**: a cloud session may only push its own branch; then the push to main
   is refused and the work stays on its branch, reported as not merged.
 
@@ -135,4 +148,3 @@ not migrated; a missing field reads as `no`.
 - Opening or auto-merging pull requests instead of pushing main.
 - Changing how `vjp-merge-claude-branches` or the night worker select and land branches.
 - Migrating existing specs or adding the field to them.
-- Auto-merge for follow-up changes after the first hand-back.
